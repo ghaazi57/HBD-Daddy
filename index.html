@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>For Daddy Maxim 💖</title>
+
+<style>
+body {
+  margin:0;
+  overflow:hidden;
+  background: radial-gradient(circle, #1a0033, #000);
+  font-family:sans-serif;
+  color:white;
+  touch-action:none;
+}
+
+canvas { display:block; }
+
+#ui {
+  position:absolute;
+  width:100%;
+  top:10%;
+  text-align:center;
+}
+
+button {
+  padding:12px 20px;
+  margin:10px;
+  font-size:18px;
+  border:none;
+  border-radius:20px;
+  background:#ff4da6;
+  color:white;
+}
+
+#final {
+  position:absolute;
+  top:50%;
+  left:50%;
+  transform:translate(-50%,-50%);
+  width:80%;
+  display:none;
+  font-size:18px;
+  line-height:1.6;
+}
+
+.blur {
+  backdrop-filter: blur(12px);
+}
+</style>
+</head>
+
+<body>
+
+<canvas id="game"></canvas>
+<div id="ui"></div>
+<div id="final"></div>
+
+<audio id="music" loop>
+<source src="data:audio/mp3;base64,//uQZAAAAAAAAAAAAAAAAAAAA..." type="audio/mp3">
+</audio>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+canvas.width = innerWidth;
+canvas.height = innerHeight;
+
+let stage=0;
+let hearts=[];
+let collected=0;
+let total=10;
+
+// شخصيتين (drawn manually anime style)
+let you = {x:200, y:canvas.height-250};
+let her = {x:canvas.width-350, y:canvas.height-250};
+
+// تحكم موبايل
+canvas.addEventListener("touchmove",(e)=>{
+  let touch=e.touches[0];
+  you.x = touch.clientX - 60;
+});
+
+// رسم القمر
+function drawMoon(){
+  ctx.fillStyle="#0b001a";
+  ctx.fillRect(0,0,canvas.width,canvas.height);
+
+  ctx.fillStyle="#ddd";
+  ctx.beginPath();
+  ctx.arc(canvas.width/2, canvas.height/2, 250, 0, Math.PI*2);
+  ctx.fill();
+}
+
+// رسمك (maid anime)
+function drawYou(){
+  ctx.fillStyle="white";
+  ctx.fillRect(you.x, you.y, 60, 120);
+  ctx.fillStyle="black";
+  ctx.fillRect(you.x, you.y, 60, 40);
+  ctx.fillText("🖤", you.x+10, you.y-10);
+}
+
+// رسمها (witch)
+function drawHer(){
+  ctx.fillStyle="black";
+  ctx.fillRect(her.x, her.y, 60, 120);
+  ctx.fillText("🧙‍♀️", her.x, her.y-10);
+}
+
+// البداية
+function intro(){
+  drawMoon();
+  drawYou();
+  drawHer();
+
+  document.getElementById("ui").innerHTML = `
+    <h1>Do you love me? 💖</h1>
+    <button onclick="start()">Yes</button>
+    <button onclick="start()">Also Yes 😾</button>
+  `;
+}
+
+// بوسة
+function kiss(){
+  let i=0;
+  let inter=setInterval(()=>{
+    ctx.font="40px Arial";
+    ctx.fillText("💋", canvas.width/2, canvas.height/2);
+    i++;
+    if(i>10) clearInterval(inter);
+  },100);
+}
+
+// اللعبة
+function start(){
+  stage=1;
+  document.getElementById("ui").innerHTML="";
+  document.getElementById("music").play();
+
+  kiss();
+
+  for(let i=0;i<total;i++){
+    hearts.push({
+      x:Math.random()*canvas.width,
+      y:Math.random()*canvas.height/2
+    });
+  }
+}
+
+// جمع القلوب
+function game(){
+  drawMoon();
+  drawYou();
+  drawHer();
+
+  ctx.fillText(`❤️ ${collected}/${total}`, 20,40);
+
+  hearts.forEach((h,i)=>{
+    ctx.fillText("💖", h.x, h.y);
+
+    if(Math.abs(you.x-h.x)<40){
+      hearts.splice(i,1);
+      collected++;
+    }
+  });
+
+  if(hearts.length==0){
+    stage=2;
+    question();
+  }
+}
+
+// السؤال
+function question(){
+  let c=collected;
+  let arr=[c,c+1,c+2];
+  arr.sort(()=>Math.random()-0.5);
+
+  document.getElementById("ui").innerHTML = `
+    <h2>How many did you get, love? 💕</h2>
+    ${arr.map(n=>`<button onclick="answer(${n})">${n}</button>`).join("")}
+  `;
+}
+
+// الرد
+function answer(n){
+  if(n==collected){
+    document.getElementById("ui").innerHTML =
+    "<h2>Ah you better than me in this, Daddy 😔</h2>";
+  }else{
+    document.getElementById("ui").innerHTML =
+    "<h2>Nooo you cheating, Daddy 😾, but I love you 🥺💋</h2>";
+  }
+
+  setTimeout(finalScene,3000);
+}
+
+// النهاية
+function finalScene(){
+  document.body.classList.add("blur");
+
+  let text = `Dear, my lov, Happy Birthday to you,
+I’m so happy i’m with and i wish you the best year of your life this year,
+i wish i was there celebrating with you, maybe next Birthday? Who knows,
+I lov you so much, And of course more than you do hehe,
+i wish you achieve all your dreams and goals this year,
+you are the sweetest, prettiest, cutest, most kind heart and lovely soul i have ever met,
+and i wish we stay together forever,
+I lov you from the deepest part of my heart, Daddy, Mwaaaah 💋.
+
+Ghaazi.`;
+
+  let div=document.getElementById("final");
+  div.style.display="block";
+
+  let i=0;
+  let inter=setInterval(()=>{
+    div.innerHTML+=text[i];
+    i++;
+    if(i>=text.length) clearInterval(inter);
+  },40);
+
+  if(navigator.vibrate){
+    navigator.vibrate([200,100,200,300]);
+  }
+}
+
+// لوب
+function loop(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+
+  if(stage==0) intro();
+  if(stage==1) game();
+
+  requestAnimationFrame(loop);
+}
+
+loop();
+</script>
+
+</body>
+</html>
